@@ -229,6 +229,26 @@ function confirmPword() {
 
 //REVIEW BUTTON
 
+const fieldLabels = {
+    fname: "First Name",
+    mini: "Middle Initial",
+    lname: "Last Name",
+    dob: "Date of Birth",
+    email: "Email",
+    ssn: "SSN",
+    phone: "Phone",
+    address1: "Address Line 1",
+    address2: "Address Line 2",
+    city: "City",
+    zcode: "Zip Code",
+    uid: "User ID",
+    pword: "Password",
+    con_pword: "Confirm Password",
+    gender: "Gender",
+    range: "Name Slider",
+    remember: "Remember Me"
+};
+
 function reviewInput() {
     var formcontent = document.getElementById("signup");
     var formoutput = "<table class='output'><tr><th colspan='2'>Review Your Information:</th></tr>";
@@ -242,27 +262,30 @@ function reviewInput() {
         // skip elements with no name
         if (!name) continue;
 
+        var label = fieldLabels[name] || name;
+
         switch (datatype) {
             case "checkbox":
                 if (el.checked) {
-                    formoutput += "<tr><td align='right'>" + name + "</td>";
+                    formoutput += "<tr><td align='right'>" + label + "</td>";
                     formoutput += "<td class='outputdata'>&#x2713;</td></tr>";
                 }
                 break;
 
             case "radio":
                 if (el.checked) {
-                    formoutput += "<tr><td align='right'>" + name + "</td>";
+                    formoutput += "<tr><td align='right'>" + label + "</td>";
                     formoutput += "<td class='outputdata'>" + value + "</td></tr>";
                 }
                 break;
 
             case "range":
-                // Only show the slider if the user moved it off the default (0)
-                if (value !== "0") {
-                    formoutput += "<tr><td align='right'>" + name + "</td>";
-                    formoutput += "<td class='outputdata'>" + value + "</td></tr>";
+                // Show the slider value, even if default (0)
+                if (value === "0") {
+                    value = "Not set";
                 }
+                formoutput += "<tr><td align='right'>" + label + "</td>";
+                formoutput += "<td class='outputdata'>" + value + "</td></tr>";
                 break;
 
             case "button":
@@ -272,10 +295,13 @@ function reviewInput() {
                 break;
 
             default:
-                if (value !== "") {
-                    formoutput += "<tr><td align='right'>" + name + "</td>";
-                    formoutput += "<td class='outputdata'>" + value + "</td></tr>";
+                // Show all text inputs, even if empty
+                if (value === "") {
+                    value = "Not provided";
                 }
+                formoutput += "<tr><td align='right'>" + label + "</td>";
+                formoutput += "<td class='outputdata'>" + value + "</td></tr>";
+                break;
         }
     }
 
@@ -333,7 +359,7 @@ function validateEverything() {
     if (!validateUid()) {
         valid = false;
     }
-    if (!validatePword()) {
+    if (!validatePass()) {
         valid = false;
     }
     if (!confirmPword()) {
@@ -346,14 +372,14 @@ function validateEverything() {
      }
  }
 
-function validateCity() {
-    city = document.getElementById("city").value.trim();
+function validateAddress1() {
+    address1 = document.getElementById("address1").value.trim();
 
-    if (!city) {
-        document.getElementById("city-error").innerHTML = "City can't be blank";
+    if (!address1) {
+        document.getElementById("address1-error").innerHTML = "Address can't be blank";
         return false;
     } else {
-        document.getElementById("city-error").innerHTML = "";
+        document.getElementById("address1-error").innerHTML = "";
         return true;
     }
 }
